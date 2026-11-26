@@ -2,11 +2,16 @@
   <lib-sidebar-07-app-sidebar />
 
   <main z-sidebar-inset>
+    <!-- Header -->
     <header
       class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
     >
       <div class="flex items-center gap-2 px-4">
-        <button z-sidebar-trigger class="-ml-1" aria-label="Toggle Sidebar"></button>
+        <button
+          z-sidebar-trigger
+          class="-ml-1"
+          aria-label="Toggle Sidebar"
+        ></button>
 
         <z-separator
           zOrientation="vertical"
@@ -15,23 +20,221 @@
 
         <z-breadcrumb>
           <z-breadcrumb-item class="hidden md:block">
-            <a z-breadcrumb-link href="#">Build Your Application</a>
+            <a z-breadcrumb-link href="#">BooksNu</a>
           </z-breadcrumb-item>
+
           <z-breadcrumb-separator class="hidden md:block" />
+
           <z-breadcrumb-item>
-            <span z-breadcrumb-page>Data Fetching</span>
+            <span z-breadcrumb-page>Dashboard</span>
           </z-breadcrumb-item>
         </z-breadcrumb>
       </div>
     </header>
 
-    <div class="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-        <div class="bg-muted/50 aspect-video rounded-xl"></div>
-        <div class="bg-muted/50 aspect-video rounded-xl"></div>
-        <div class="bg-muted/50 aspect-video rounded-xl"></div>
+    <!-- Main Content -->
+    <div class="flex flex-1 flex-col gap-6 p-4 pt-0">
+
+      <!-- Title -->
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">
+          Library Overview
+        </h1>
+
+        <p class="text-sm text-muted-foreground">
+          Manage and explore your library collection.
+        </p>
       </div>
-      <div class="bg-muted/50 min-h-[100vh] flex-1 rounded-xl md:min-h-min"></div>
+
+      <!-- Statistics -->
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+        <!-- Total Books -->
+        <div class="rounded-xl border bg-card p-6 shadow-sm">
+          <h3 class="text-sm font-medium">
+            Total Books
+          </h3>
+
+          <div class="mt-3 text-3xl font-bold">
+            1,250
+          </div>
+
+          <p class="mt-1 text-xs text-muted-foreground">
+            Books in your collection
+          </p>
+        </div>
+
+        <!-- Available Books -->
+        <div class="rounded-xl border bg-card p-6 shadow-sm">
+          <h3 class="text-sm font-medium">
+            Available Books
+          </h3>
+
+          <div class="mt-3 text-3xl font-bold">
+            980
+          </div>
+
+          <p class="mt-1 text-xs text-muted-foreground">
+            Ready to borrow
+          </p>
+        </div>
+
+        <!-- Borrowed Books -->
+        <div class="rounded-xl border bg-card p-6 shadow-sm">
+          <h3 class="text-sm font-medium">
+            Borrowed Books
+          </h3>
+
+          <div class="mt-3 text-3xl font-bold">
+            270
+          </div>
+
+          <p class="mt-1 text-xs text-muted-foreground">
+            Currently on loan
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Books Section -->
+      <section class="rounded-xl border bg-card shadow-sm">
+
+        <!-- Section Header -->
+        <div class="flex flex-col gap-4 p-6">
+
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight">
+              All Books
+            </h2>
+
+            <p class="text-sm text-muted-foreground">
+              Browse and manage your library collection.
+            </p>
+          </div>
+
+          <!-- Search -->
+          <div class="relative w-full sm:max-w-sm">
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+
+            <input
+              type="search"
+              placeholder="Search your books..."
+              aria-label="Search books"
+              class="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+            />
+
+          </div>
+        </div>
+
+        <!-- Books Table -->
+        <div class="overflow-x-auto">
+
+          <table class="w-full text-sm">
+
+            <thead class="border-y bg-muted/40">
+              <tr class="text-left text-muted-foreground">
+                <th class="px-6 py-3 font-medium">Title</th>
+                <th class="px-6 py-3 font-medium">Author</th>
+                <th class="px-6 py-3 font-medium">Category</th>
+                <th class="px-6 py-3 font-medium">Status</th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y">
+
+              <tr class="transition-colors hover:bg-muted/50">
+                <td class="px-6 py-4 font-medium">
+                  Clean Code
+                </td>
+                <td class="px-6 py-4">
+                  Robert C. Martin
+                </td>
+                <td class="px-6 py-4">
+                  Programming
+                </td>
+                <td class="px-6 py-4">
+                  <span class="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-600 dark:text-green-400">
+                    Available
+                  </span>
+                </td>
+              </tr>
+
+              <tr class="transition-colors hover:bg-muted/50">
+                <td class="px-6 py-4 font-medium">
+                  Effective Java
+                </td>
+                <td class="px-6 py-4">
+                  Joshua Bloch
+                </td>
+                <td class="px-6 py-4">
+                  Programming
+                </td>
+                <td class="px-6 py-4">
+                  <span class="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    Borrowed
+                  </span>
+                </td>
+              </tr>
+
+              <tr class="transition-colors hover:bg-muted/50">
+                <td class="px-6 py-4 font-medium">
+                  Atomic Habits
+                </td>
+                <td class="px-6 py-4">
+                  James Clear
+                </td>
+                <td class="px-6 py-4">
+                  Personal Development
+                </td>
+                <td class="px-6 py-4">
+                  <span class="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-600 dark:text-green-400">
+                    Available
+                  </span>
+                </td>
+              </tr>
+
+              <tr class="transition-colors hover:bg-muted/50">
+                <td class="px-6 py-4 font-medium">
+                  The Pragmatic Programmer
+                </td>
+                <td class="px-6 py-4">
+                  Andrew Hunt, David Thomas
+                </td>
+                <td class="px-6 py-4">
+                  Programming
+                </td>
+                <td class="px-6 py-4">
+                  <span class="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-600 dark:text-green-400">
+                    Available
+                  </span>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Footer -->
+        <div class="border-t px-6 py-4">
+          <p class="text-xs text-muted-foreground">
+            Showing 4 of 1,250 books
+          </p>
+        </div>
+
+      </section>
     </div>
   </main>
 </z-sidebar-provider>
