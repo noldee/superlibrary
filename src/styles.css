@@ -193,7 +193,7 @@ button:disabled {
 .entrance aside {
   background:
     linear-gradient(180deg, #031f1e10 30%, #092d28ed),
-    url('/library-perfil.jpg') center/cover;
+    #12382e;
   display: flex;
   flex-direction: column;
   justify-content: end;
@@ -201,6 +201,13 @@ button:disabled {
   color: #fffdf1;
   border-radius: 22px;
 }
+@media (min-width: 801px) {
+  .entrance aside {
+    background: linear-gradient(180deg, #031f1e10 30%, #092d28ed),
+      url('/library-perfil.webp') center/cover;
+  }
+}
+.switch + .switch { margin-top: 12px; }
 .entrance blockquote {
   font:
     italic clamp(32px, 3.5vw, 62px)/1.12 Georgia,

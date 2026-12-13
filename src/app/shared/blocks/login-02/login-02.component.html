@@ -1,14 +1,14 @@
 <main class="entrance">
   <section>
     <a class="brand" routerLink="/login"><ng-icon name="lucideBookOpen" />SuperLibrary</a>
-    <form ngNativeValidate (ngSubmit)="submit()">
+    <form #accountForm ngNativeValidate (ngSubmit)="submit(accountForm)">
       <small>Biblioteca digital</small>
       <h1>{{ titles[mode] }}</h1>
       @if (mode === 'login') {
         <p>Vuelve a tus libros y descubre nuevas historias.</p>
       }
       @if (mode === 'register') {
-        <p>Usa tu Gmail. Te enviaremos un enlace para verificarlo.</p>
+        <p>Usa tu Gmail y crea una contraseña exclusiva para SuperLibrary.</p>
         <label
           >Nombre<input
             z-input
@@ -61,6 +61,14 @@
       @if (mode === 'login') {
         <a class="forgot" routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
       }
+      @if (mode === 'register') {
+        <label>Confirma la contraseña
+          <input z-input name="confirmation" required type="password" autocomplete="new-password" />
+        </label>
+      }
+      @if (mode === 'resend-verification') {
+        <p>Escribe el correo de la cuenta que necesitas verificar. Si ya está verificada, recupera tu contraseña.</p>
+      }
       <div role="alert" class="error">{{ error }}</div>
       <p role="status">{{ notice }}</p>
       <button z-button type="submit" class="primary" [zDisabled]="busy()" [zLoading]="busy()">
@@ -79,6 +87,12 @@
         }}
         <ng-icon name="lucideArrowRight" />
       </button>
+      @if (mode === 'login' || mode === 'verify-email' || mode === 'register') {
+        <div class="switch"><a routerLink="/resend-verification">No recibí el correo de verificación</a></div>
+      }
+      @if (mode === 'resend-verification' || mode === 'reset-password') {
+        <div class="switch"><a routerLink="/forgot-password">Recuperar contraseña</a></div>
+      }
       <div class="switch">
         @if (mode === 'login') {
           ¿Primera vez aquí? <a routerLink="/register">Crear cuenta</a>

@@ -8,7 +8,7 @@ Cliente de Angular 22 con componentes Zard, Tailwind y Lucide. Necesita la versi
 2. En el backend configura PostgreSQL de desarrollo, JWT, `FRONTEND_URL=http://localhost:4200`, `RESEND_API_KEY` y `RESEND_FROM`. Arranca con `./mvnw -Dspring-boot.run.profiles=dev spring-boot:run`.
 3. Ejecuta `pnpm install --frozen-lockfile` y `pnpm start`. Abre [localhost:4200/register](http://localhost:4200/register). El proxy local envía `/api/**` al puerto 8080.
 4. Verifica el correo de Gmail desde el enlace e inicia sesión. La contraseña es exclusiva de SuperLibrary. El rol se consulta en el servidor. El primer administrador se configura siguiendo el README del backend.
-5. Para desplegar, dirige `/api/**` al backend HTTPS antes de la regla de rutas de Angular. La configuración actual de Vercel solo cubre la aplicación estática. Mantén el mismo origen para las cookies. Nunca coloques claves en Angular.
+5. Para desplegar, configura la URL HTTPS pública de Spring Boot en `src/environments/environment.production.ts` sin barra final ni `/api/v1`. Para usar cookies SameSite=Strict, usa dominios del mismo sitio y configura FRONTEND_URL en Spring Boot. Si prefieres usar el mismo origen, deja apiOrigin vacío y dirige `/api/**` al backend HTTPS antes de la regla de rutas de Angular. La configuración actual de Vercel solo cubre la aplicación estática. Mantén el mismo origen para las cookies. Nunca coloques claves en Angular.
 
 ## Catálogo y permisos
 
@@ -21,3 +21,9 @@ Cliente de Angular 22 con componentes Zard, Tailwind y Lucide. Necesita la versi
 ## Prueba manual
 
 Con cuentas de desarrollo verificadas, solicita cinco títulos diferentes, comprueba el límite y devuelve uno. Solicita un cambio y una renovación. Desde otra sesión de administrador, responde a las solicitudes y envía un mensaje de prueba. Tras cancelar un préstamo verifica que se rechace su lectura y que los demás sigan disponibles. Usa un buzón de prueba para comprobar confirmaciones y recordatorios.
+
+## Recuperar el acceso
+
+Angular usa `proxy.json` en desarrollo. No necesita un archivo `.env`. La clave de Resend solo pertenece al servidor. Con Spring Boot en ejecución, abre http://localhost:4200/api/v1/health y comprueba que devuelva JSON con estado UP.
+
+En http://localhost:4200/login puedes pedir un enlace de verificación aunque no recuerdes la contraseña. El registro de una cuenta existente conserva su contraseña. Para cambiarla usa **¿Olvidaste tu contraseña?**. Abre el último enlace de cada tipo. La verificación dura 24 horas y la recuperación 30 minutos.
