@@ -27,13 +27,20 @@ export class Login02Component extends Screen {
     'reset-password': 'Nueva contraseña',
     'resend-verification': 'Revisa tu Gmail',
   };
-  submit() {
+  submit(form: HTMLFormElement) {
     this.run(async () => {
-      const email = this.email.trim().toLowerCase(),
-        password = this.password;
+      // Use the actual submitted values, including browser autofill.
+      const fields = new FormData(form);
+      const email = String(fields.get('email') ?? '').trim().toLowerCase();
+      const password = String(fields.get('password') ?? '');
+      this.email = email;
+      if (this.mode === 'register' && password !== fields.get('confirmation')) {
+        throw Error('Las contraseñas no coinciden.');
+      }
       if (this.mode === 'login') {
         await this.api.login(email, password);
         if (!this.api.me()?.verified) {
+          this.password = '';
           this.mode = 'resend-verification';
           return;
         }
@@ -54,14 +61,16 @@ export class Login02Component extends Screen {
               : { email },
       );
       if (verify || reset) {
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(null, '', '/login');
         this.notice = verify
           ? 'Correo verificado. Inicia sesión para entrar al catálogo.'
-          : 'Contraseña actualizada.';
+          : 'Contraseña actualizada. Si falta verificar tu correo, solicita un enlace.';
         this.mode = 'login';
       } else {
         if (this.mode !== 'forgot-password') this.mode = 'resend-verification';
-        this.notice = 'Si corresponde, recibirás un enlace. Revisa también el correo no deseado.';
+        this.notice = this.mode === 'forgot-password'
+          ? 'Si existe una cuenta habilitada, recibirás un enlace de recuperación. Revisa también el spam.'
+          : 'Si tu cuenta está pendiente, revisa tu correo y el spam. Espera un minuto antes de reenviar.';
       }
       this.password = '';
     });

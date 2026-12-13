@@ -1,3 +1,4 @@
+import { apiOrigin } from '../environments/environment';
 import { Injectable, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
 
@@ -68,13 +69,20 @@ export class Api {
       const csrf = await this.request<{ token: string }>('/auth/csrf');
       headers['X-XSRF-TOKEN'] = csrf.token;
     }
-    const r = await fetch('/api/v1' + path, {
+    const r = await fetch(apiOrigin + '/api/v1' + path, {
       method,
       headers,
       body: JSON.stringify(body),
       credentials: 'include',
     });
+    if (r.headers.get('content-type')?.includes('text/html') || r.status === 502 || r.status === 504 && auth) {
+      throw Error('La API no responde. Comprueba que Spring Boot esté activo y revisa la URL del servidor.');
+    }
     if (!r.ok) {
+      if (path === '/auth/login' && r.status === 401) {
+        throw Error('Revisa tu correo y tu contraseña de SuperLibrary. Si ya te registraste, puedes restablecerla.');
+      }
+      if (r.status === 429) throw Error('Demasiados intentos. Espera unos minutos antes de volver a intentar.');
       if (!auth && r.status === 401 && retry) {
         try {
           await this.restore();
@@ -94,8 +102,6 @@ export class Api {
     }
     if (r.status === 204) return undefined as T;
     const text = await r.text();
-    if (r.headers.get('content-type')?.includes('text/html'))
-      throw Error('Revisa la conexión con la API.');
     return (text && r.headers.get('content-type')?.includes('json') ? JSON.parse(text) : text) as T;
   }
   async login(email: string, password: string) {

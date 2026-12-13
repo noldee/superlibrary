@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { guard } from './api';
 export const routes: Routes = [
-  ...['login', 'register', 'verify-email', 'forgot-password', 'reset-password'].map((path) => ({
+  ...['login', 'register', 'resend-verification', 'verify-email', 'forgot-password', 'reset-password'].map((path) => ({
     path,
     loadComponent: () =>
       import('./shared/blocks/login-02/login-02.component').then((m) => m.Login02Component),
