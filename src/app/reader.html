@@ -1,0 +1,187 @@
+<div class="portal">
+  <header>
+    <strong class="brand"><ng-icon name="lucideBookOpen" />SuperLibrary</strong>
+    <nav>
+      @for (t of tabs; track t) {
+        <button [class.active]="tab === $index" (click)="go($index)">{{ t }}</button>
+      }
+    </nav>
+    <button (click)="logout()" class="exit">
+      {{ api.me()?.name }} <ng-icon name="lucideLogOut" /> Salir
+    </button>
+  </header>
+  <main>
+    <small>Espacio de lectura</small>
+    <h1>{{ swap ? 'Cambiar libro' : tabs[tab] }}</h1>
+    @if (tab === 0) {
+      @if (swap) {
+        <p>En lugar de «{{ swap.title }}» · <button (click)="go(1)">Cancelar cambio</button></p>
+      }
+      <form class="search" (ngSubmit)="go(0)">
+        <ng-icon name="lucideSearch" /><input
+          name="q"
+          type="search"
+          maxlength="115"
+          [(ngModel)]="query"
+          aria-label="Buscar libro"
+          placeholder="Busca un título o autor"
+        />
+        @if (!swap) {
+          <select name="source" aria-label="Catálogo" [(ngModel)]="source" (change)="go(0)">
+            <option value="gutendex">Préstamos · Gutenberg</option>
+            <option value="open-library">Lectura libre · Open Library</option>
+          </select>
+        }
+        <button z-button type="submit">Buscar</button>
+      </form>
+      <p>
+        {{
+          source === 'gutendex'
+            ? 'Elige hasta cinco libros y decide cuándo devolverlos.'
+            : 'Lee en Open Library según la disponibilidad de cada edición. Estos libros no ocupan cupos.'
+        }}
+      </p>
+    }
+    @if (busy()) {
+      <p role="status">Cargando…</p>
+    }
+    @if (!selected && !renew) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+    <p role="status">{{ notice }}</p>
+    @if (tab === 0) {
+      <div class="shelf">
+        @for (b of books; track b.externalId) {
+          <article>
+            <div class="cover">
+              <i>{{ b.title }}</i>
+              @if (b.coverUrl) {
+                <img
+                  [src]="b.coverUrl"
+                  alt=""
+                  loading="lazy"
+                  (error)="$any($event.target).hidden = true"
+                />
+              }
+            </div>
+            <h2>{{ b.title }}</h2>
+            <p>{{ b.author || 'Autor desconocido' }}</p>
+            @if (b.provider === 'OPEN_LIBRARY') {
+              <a
+                z-button
+                zType="outline"
+                target="_blank"
+                rel="noopener noreferrer"
+                [href]="'https://openlibrary.org/works/' + b.externalId"
+                >Open Library ↗</a
+              >
+            } @else {
+              <button z-button (click)="choose(b)" [zDisabled]="!swap && loans.length >= 5">
+                {{ swap ? 'Elegir reemplazo' : loans.length >= 5 ? 'Sin cupos' : 'Pedir libro' }}
+              </button>
+            }
+          </article>
+        } @empty {
+          @if (!busy() && !error) {
+            <p>
+              No hay libros disponibles en esta página. Prueba otra búsqueda o cambia de catálogo.
+            </p>
+          }
+        }
+      </div>
+    } @else if (tab === 1) {
+      <p>
+        {{ loans.length }} de 5 cupos ocupados · Recibirás un aviso durante las últimas 24 horas.
+      </p>
+      @for (l of loans; track l.id) {
+        <section class="row">
+          <div>
+            <small>{{ expired(l) ? states['OVERDUE'] : states[l.status] }}</small>
+            <h2>{{ l.title }}</h2>
+            <p>{{ l.author }}</p>
+            @if (l.dueDate) {
+              <p>
+                {{ l.startDate | date: 'dd/MM/yyyy' }} — {{ l.dueDate | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+            }
+          </div>
+          @if (l.status !== 'PENDING') {
+            <div class="actions">
+              @if (!expired(l) && l.status === 'ACTIVE') {
+                <button z-button (click)="read(l)">Leer</button>
+              }
+              <button (click)="renew = l; reason = ''; error = ''">Renovar</button>
+              <button (click)="change(l)">Cambiar libro</button
+              ><button (click)="giveBack(l)">Devolver</button>
+            </div>
+          }
+        </section>
+      } @empty {
+        @if (!busy()) {
+          <button (click)="go(0)">Explorar el catálogo →</button>
+        }
+      }
+    } @else {
+      @for (m of messages; track m.id) {
+        <section class="row">{{ m.content }}</section>
+      }
+      @for (t of threads; track t.id) {
+        <button class="row" (click)="open(t)">
+          {{ t.subject }} · {{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        </button>
+      } @empty {
+        @if (!busy()) {
+          <p>Aún no tienes mensajes.</p>
+        }
+      }
+    }
+    @if (page || more) {
+      <div class="actions">
+        <button [disabled]="!page" (click)="go(tab, page - 1)">Anterior</button>{{ page + 1
+        }}<button [disabled]="!more" (click)="go(tab, page + 1)">Siguiente</button>
+      </div>
+    }
+  </main>
+  @if (selected || renew) {
+    <div class="veil">
+      <form class="panel" role="dialog" aria-modal="true" ngNativeValidate (ngSubmit)="save()">
+        <small>{{ renew ? 'Renovación' : swap ? 'Cambio de libro' : 'Nuevo préstamo' }}</small>
+        <h2>{{ selected?.title || renew?.title }}</h2>
+        @if (swap || renew) {
+          <label
+            >Motivo<textarea
+              name="reason"
+              required
+              maxlength="1000"
+              [(ngModel)]="reason"
+            ></textarea>
+          </label>
+          <p>Tu solicitud requiere aprobación.</p>
+        } @else {
+          <label
+            >Desde hoy hasta<input
+              type="date"
+              name="date"
+              required
+              [min]="today"
+              [max]="max"
+              [(ngModel)]="due"
+          /></label>
+          <p>El acceso termina a las 23:59 de la fecha elegida.</p>
+        }
+        <p role="alert" class="error">{{ error }}</p>
+        <div class="actions">
+          <button z-button type="submit" [zDisabled]="busy()">Confirmar</button
+          ><button type="button" (click)="close()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  }
+  @if (reading) {
+    <div class="booktext">
+      <button z-button (click)="close()">← Volver a mis préstamos</button>
+      <h1>{{ reading.title }}</h1>
+      <pre>{{ text }}</pre>
+    </div>
+  }
+</div>

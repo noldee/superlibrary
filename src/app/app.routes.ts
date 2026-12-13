@@ -1,25 +1,27 @@
 import { Routes } from '@angular/router';
-
+import { guard } from './api';
 export const routes: Routes = [
-  {
-    path: 'login',
+  ...['login', 'register', 'verify-email', 'forgot-password', 'reset-password'].map((path) => ({
+    path,
     loadComponent: () =>
-      import('./shared/blocks/login-02/login-02.component')
-        .then(m => m.Login02Component),
+      import('./shared/blocks/login-02/login-02.component').then((m) => m.Login02Component),
+  })),
+  {
+    path: 'user',
+    canActivate: [guard],
+    data: { role: 'READER' },
+    loadComponent: () => import('./reader').then((m) => m.Reader),
   },
   {
-    path: 'dashboard',
+    path: 'admin/dashboard',
+    canActivate: [guard],
+    data: { role: 'ADMIN' },
     loadComponent: () =>
-      import('./shared/blocks/sidebar-07/sidebar-07.component')
-        .then(m => m.Sidebar07Component),
+      import('./shared/blocks/sidebar-07/sidebar-07.component').then((m) => m.Sidebar07Component),
   },
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
-  {
-    path: '**',
-    redirectTo: 'login',
-  },
+  { path: 'loans/:id/renew', redirectTo: 'user?tab=loans' },
+  { path: 'loans/:id', redirectTo: 'user?tab=loans' },
+  { path: 'conversations/:id', redirectTo: 'user?tab=inbox' },
+  { path: 'dashboard', redirectTo: 'admin/dashboard' },
+  { path: '**', redirectTo: 'login' },
 ];
