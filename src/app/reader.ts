@@ -1,10 +1,15 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { ZardInputComponent } from '@/shared/components/input';
+import { ZardSkeletonComponent } from '@/shared/components/skeleton/skeleton.component';
+import { catalogPath, available, Source } from './catalog';
+import { selection } from './selection';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBookOpen, lucideLogOut, lucideSearch } from '@ng-icons/lucide';
-import { Book, Loan, Page, Screen, states, dateInput, deadline } from './api';
+import { CatalogUnavailable, Book, Loan, Page, Screen, states, dateInput, deadline } from './api';
 import { ZardButtonComponent } from '@/shared/components/button/button.component';
 interface Thread {
   id: number;
@@ -16,7 +21,15 @@ interface Message {
   content: string;
 }
 @Component({
-  imports: [FormsModule, DatePipe, NgIcon, ZardButtonComponent],
+  imports: [
+    A11yModule,
+    ZardInputComponent,
+    ZardSkeletonComponent,
+    FormsModule,
+    DatePipe,
+    NgIcon,
+    ZardButtonComponent,
+  ],
   providers: [provideIcons({ lucideBookOpen, lucideLogOut, lucideSearch })],
   templateUrl: './reader.html',
 })
@@ -24,7 +37,11 @@ export class Reader extends Screen {
   tabs = ['Catálogo', 'Mis préstamos', 'Mensajes'];
   tab = 0;
   query = '';
-  source = 'gutendex';
+  source: Source = 'open-library';
+  loading = signal(false);
+  private current?: AbortController;
+  searched = '';
+  fallback = false;
   page = 0;
   more = false;
   books: Book[] = [];
@@ -49,7 +66,10 @@ export class Reader extends Screen {
       this.now.set(Date.now());
       if (this.reading && this.expired(this.reading)) this.close();
     }, 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      this.current?.abort();
+    });
     this.go(
       ['catalog', 'loans', 'inbox'].indexOf(this.route.snapshot.queryParams['tab'] || 'catalog') ||
         0,
@@ -64,14 +84,60 @@ export class Reader extends Screen {
     this.selected = undefined;
     this.renew = undefined;
   }
-  go(tab: number, page = 0) {
+  get externalSearch() {
+    return (
+      'https://openlibrary.org/search?' +
+      new URLSearchParams({
+        q: this.searched || 'subject:fiction',
+        ebook_access: 'public',
+      })
+    );
+  }
+  private async search(page: number) {
+    const request = new AbortController();
+    this.current = request;
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(10000)]);
+    this.loading.set(true);
+    this.fallback = false;
+    this.books = this.source === 'open-library' && !page && !this.searched ? selection('') : [];
+    try {
+      const data = await this.api.request<Page<Book>>(
+        catalogPath(this.source, this.searched, page),
+        undefined,
+        'GET',
+        true,
+        signal,
+      );
+      if (request.signal.aborted) return;
+      this.books = available(data, this.source);
+      this.more = data.hasNext;
+    } catch (e) {
+      if (request.signal.aborted) return;
+      this.books = [];
+      if (e instanceof CatalogUnavailable || e instanceof TypeError || signal.aborted) {
+        this.fallback = true;
+        if (!this.swap && !page) this.books = selection(this.searched);
+      } else this.error = (e as Error).message;
+    } finally {
+      if (!request.signal.aborted) this.loading.set(false);
+    }
+  }
+  go(tab: number, page = 0, paginate = false) {
+    if (this.busy()) return;
+    this.current?.abort();
+    this.loading.set(false);
+    this.error = this.notice = '';
+    this.close();
+    this.tab = Math.max(0, tab);
+    this.more = false;
+    this.page = page;
+    this.messages = [];
+    if (this.tab === 0) {
+      if (!paginate) this.searched = this.query.trim();
+      void this.search(page);
+      if (this.source === 'open-library') return;
+    } else this.swap = undefined;
     this.run(async () => {
-      this.close();
-      this.tab = Math.max(0, tab);
-      this.more = false;
-      this.page = page;
-      this.messages = [];
-      if (tab !== 0) this.swap = undefined;
       if (tab === 2) {
         this.threads = [];
         const list = await this.api.request<Page<Thread>>('/conversations?page=' + page);
@@ -85,24 +151,13 @@ export class Reader extends Screen {
         this.loans.push(
           ...data.items.filter((l) => ['PENDING', 'ACTIVE', 'OVERDUE'].includes(l.status)),
         );
-        if (!data.hasNext || this.loans.length === 5) break;
-      }
-      if (this.tab === 0) {
-        this.books = [];
-        const external = this.source === 'open-library';
-        const q = external
-          ? '(' + (this.query.trim() || 'subject:fiction') + ') AND ebook_access:public'
-          : this.query.trim();
-        const res = await this.api.request<Page<Book>>(
-          '/catalog/search?' +
-            new URLSearchParams({ provider: this.source, q, page: String(page), size: '32' }),
-        );
-        this.books = res.items.filter((b) => external || b.fullTextAvailable);
-        this.more = res.hasNext;
+        if (!data.hasNext || this.loans.length >= 5) break;
       }
     });
   }
   choose(book: Book) {
+    if (this.busy() || this.error || book.provider !== 'GUTENDEX' || !book.fullTextAvailable)
+      return;
     this.selected = book;
     this.reason = '';
     this.error = '';

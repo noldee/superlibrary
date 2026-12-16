@@ -1,3 +1,5 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { ZardInputComponent } from '@/shared/components/input';
 import { Component } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +22,15 @@ interface RequestRow {
   adminResponse: string;
 }
 @Component({
-  imports: [...ZardSidebarImports, ZardButtonComponent, DatePipe, FormsModule, NgIcon],
+  imports: [
+    A11yModule,
+    ZardInputComponent,
+    ...ZardSidebarImports,
+    ZardButtonComponent,
+    DatePipe,
+    FormsModule,
+    NgIcon,
+  ],
   providers: [provideIcons({ lucideBookOpen, lucideUsers, lucideInbox, lucideLogOut })],
   templateUrl: './sidebar-07.component.html',
 })

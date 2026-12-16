@@ -1,111 +1,142 @@
-<main class="entrance">
-  <section>
+<main class="grid min-h-svh lg:grid-cols-2">
+  <section class="flex flex-col p-6 sm:p-10">
     <a class="brand" routerLink="/login"><ng-icon name="lucideBookOpen" />SuperLibrary</a>
-    <form #accountForm ngNativeValidate (ngSubmit)="submit(accountForm)">
-      <small>Biblioteca digital</small>
-      <h1>{{ titles[mode] }}</h1>
-      @if (mode === 'login') {
-        <p>Vuelve a tus libros y descubre nuevas historias.</p>
-      }
-      @if (mode === 'register') {
-        <p>Usa tu Gmail y crea una contraseña exclusiva para SuperLibrary.</p>
-        <label
-          >Nombre<input
-            z-input
-            name="name"
-            required
-            maxlength="100"
-            autocomplete="name"
-            [(ngModel)]="name"
-        /></label>
-      }
-      @if (mode !== 'verify-email' && mode !== 'reset-password') {
-        <label
-          >Correo electrónico<input
-            z-input
-            name="email"
-            type="email"
-            required
-            [attr.pattern]="
-              mode === 'register' ? '[^@ ]+@[gG][mM][aA][iI][lL][.]([cC][oO][mM])' : null
-            "
-            placeholder="nombre&#64;gmail.com"
-            autocomplete="email"
-            [(ngModel)]="email"
-        /></label>
-      }
-      @if (['login', 'register', 'reset-password'].includes(mode)) {
-        <label
-          >Contraseña
-          <div class="pass">
+    <form
+      class="m-auto w-full max-w-sm gap-4 py-10 text-sm"
+      #accountForm
+      ngNativeValidate
+      (ngSubmit)="submit(accountForm)"
+    >
+      <z-field-group>
+        <h1>{{ titles[mode] }}</h1>
+        @if (mode === 'login') {
+          <p class="text-muted-foreground">Accede al catálogo y a tus préstamos.</p>
+        }
+        @if (mode === 'register') {
+          <p>Usa tu Gmail y crea una contraseña exclusiva para SuperLibrary.</p>
+          <label
+            >Nombre<input
+              z-input
+              name="name"
+              required
+              maxlength="100"
+              autocomplete="name"
+              [(ngModel)]="name"
+          /></label>
+        }
+        @if (mode !== 'verify-email' && mode !== 'reset-password') {
+          <label
+            >Correo electrónico<input
+              z-input
+              name="email"
+              type="email"
+              required
+              [attr.pattern]="
+                mode === 'register' ? '[^@ ]+@[gG][mM][aA][iI][lL][.]([cC][oO][mM])' : null
+              "
+              placeholder="nombre&#64;gmail.com"
+              autocomplete="email"
+              [(ngModel)]="email"
+          /></label>
+        }
+        @if (['login', 'register', 'reset-password'].includes(mode)) {
+          <label
+            >Contraseña
+            <div class="relative">
+              <input
+                z-input
+                class="pr-10"
+                name="password"
+                [type]="show ? 'text' : 'password'"
+                required
+                minlength="8"
+                maxlength="72"
+                [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+                placeholder="Mínimo 8 caracteres"
+                [(ngModel)]="password"
+              />
+              <button
+                z-button
+                zType="ghost"
+                zSize="icon"
+                class="absolute right-0 top-0"
+                type="button"
+                (click)="show = !show"
+                [attr.aria-label]="show ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              >
+                <ng-icon [name]="show ? 'lucideEyeOff' : 'lucideEye'" />
+              </button></div
+          ></label>
+        }
+        @if (mode === 'login') {
+          <a class="self-end underline underline-offset-4" routerLink="/forgot-password"
+            >¿Olvidaste tu contraseña?</a
+          >
+        }
+        @if (mode === 'register') {
+          <label
+            >Confirma la contraseña
             <input
               z-input
-              name="password"
-              [type]="show ? 'text' : 'password'"
+              name="confirmation"
               required
-              minlength="8"
-              maxlength="72"
-              [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
-              placeholder="Mínimo 8 caracteres"
-              [(ngModel)]="password"
+              type="password"
+              autocomplete="new-password"
             />
-            <button
-              type="button"
-              (click)="show = !show"
-              [attr.aria-label]="show ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-            >
-              <ng-icon [name]="show ? 'lucideEyeOff' : 'lucideEye'" />
-            </button></div
-        ></label>
-      }
-      @if (mode === 'login') {
-        <a class="forgot" routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
-      }
-      @if (mode === 'register') {
-        <label>Confirma la contraseña
-          <input z-input name="confirmation" required type="password" autocomplete="new-password" />
-        </label>
-      }
-      @if (mode === 'resend-verification') {
-        <p>Escribe el correo de la cuenta que necesitas verificar. Si ya está verificada, recupera tu contraseña.</p>
-      }
-      <div role="alert" class="error">{{ error }}</div>
-      <p role="status">{{ notice }}</p>
-      <button z-button type="submit" class="primary" [zDisabled]="busy()" [zLoading]="busy()">
-        {{
-          mode === 'login'
-            ? 'Entrar'
-            : mode === 'register'
-              ? 'Crear cuenta'
-              : mode === 'resend-verification'
-                ? 'Reenviar enlace'
-                : mode === 'reset-password'
-                  ? 'Guardar contraseña'
-                  : mode === 'verify-email'
-                    ? 'Verificar correo'
-                    : 'Enviar enlace'
-        }}
-        <ng-icon name="lucideArrowRight" />
-      </button>
-      @if (mode === 'login' || mode === 'verify-email' || mode === 'register') {
-        <div class="switch"><a routerLink="/resend-verification">No recibí el correo de verificación</a></div>
-      }
-      @if (mode === 'resend-verification' || mode === 'reset-password') {
-        <div class="switch"><a routerLink="/forgot-password">Recuperar contraseña</a></div>
-      }
-      <div class="switch">
-        @if (mode === 'login') {
-          ¿Primera vez aquí? <a routerLink="/register">Crear cuenta</a>
-        } @else {
-          <a routerLink="/login" (click)="mode = 'login'">Volver al inicio de sesión</a>
+          </label>
         }
-      </div>
+        @if (mode === 'resend-verification') {
+          <p>
+            Escribe el correo de la cuenta que necesitas verificar. Si ya está verificada, recupera
+            tu contraseña.
+          </p>
+        }
+        @if (error) {
+          <div role="alert" class="error">{{ error }}</div>
+        }
+        @if (notice) {
+          <p role="status">{{ notice }}</p>
+        }
+        <button z-button type="submit" zSize="lg" [zDisabled]="busy()" [zLoading]="busy()">
+          {{
+            mode === 'login'
+              ? 'Entrar'
+              : mode === 'register'
+                ? 'Crear cuenta'
+                : mode === 'resend-verification'
+                  ? 'Reenviar enlace'
+                  : mode === 'reset-password'
+                    ? 'Guardar contraseña'
+                    : mode === 'verify-email'
+                      ? 'Verificar correo'
+                      : 'Enviar enlace'
+          }}
+          <ng-icon name="lucideArrowRight" />
+        </button>
+        @if (mode === 'login' || mode === 'verify-email' || mode === 'register') {
+          <div class="text-center [&_a]:underline [&_a]:underline-offset-4">
+            <a routerLink="/resend-verification">No recibí el correo de verificación</a>
+          </div>
+        }
+        @if (mode === 'resend-verification' || mode === 'reset-password') {
+          <div class="text-center [&_a]:underline [&_a]:underline-offset-4">
+            <a routerLink="/forgot-password">Recuperar contraseña</a>
+          </div>
+        }
+        <div class="text-center [&_a]:underline [&_a]:underline-offset-4">
+          @if (mode === 'login') {
+            ¿No tienes cuenta? <a routerLink="/register">Crear cuenta</a>
+          } @else {
+            <a routerLink="/login" (click)="mode = 'login'">Volver al inicio de sesión</a>
+          }
+        </div>
+      </z-field-group>
     </form>
-    <footer>SuperLibrary · Tu espacio de lectura</footer>
   </section>
-  <aside>
-    <small>01 &nbsp; / &nbsp; Don Quijote de la Mancha</small>
-    <blockquote>“El que lee mucho y anda mucho, ve mucho y sabe mucho.”</blockquote>
-    <span>Miguel de Cervantes</span>
+  <aside class="relative hidden bg-muted lg:block" aria-hidden="true">
+    <picture
+      ><source media="(min-width:1024px)" srcset="/library-perfil.webp" />
+      <img class="absolute inset-0 size-full object-cover" alt=""
+    /></picture>
   </aside>
 </main>

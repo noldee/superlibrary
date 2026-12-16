@@ -13,6 +13,7 @@ Cliente de Angular 22 con componentes Zard, Tailwind y Lucide. Necesita la versi
 ## Catálogo y permisos
 
 - `/user` permite buscar en Open Library con el filtro de acceso público y abrir la ficha para leer según disponibilidad. Los sitios externos controlan sus propios permisos.
+- El catálogo abre con una selección de obras de Open Library incluida en `src/app/selection.ts` y la actualiza con la primera página del servidor. Si el proveedor tarda más de diez segundos o falla, puedes reintentar o continuar en Open Library. El respaldo solo filtra la primera página por título y autor. Las portadas y la lectura externa requieren conexión.
 - La lectura dentro de SuperLibrary usa Gutendex. Autoriza en el servidor los identificadores de Gutenberg permitidos en tu jurisdicción mediante `GUTENBERG_ALLOWED_IDS`. Si no autorizas títulos, la vista de préstamos puede quedar vacía.
 - Cada préstamo fechado empieza al solicitarlo y vence al final del día local elegido. Un préstamo vencido ocupa su cupo hasta que se devuelve, se cambia o se cancela. La renovación requiere aprobación. El servidor comprueba los permisos al descargar el texto. Un bloqueo no retira copias que el lector ya descargó.
 - `/admin/dashboard` permite ver préstamos por lector, decidir solicitudes, cancelar un préstamo concreto y enviar mensajes al buzón con copia opcional por correo.

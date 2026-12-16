@@ -46,6 +46,8 @@ export const states: Record<string, string> = {
   REJECTED: 'Rechazado',
 };
 
+export class CatalogUnavailable extends Error {}
+
 @Injectable({ providedIn: 'root' })
 export class Api {
   private router = inject(Router);
@@ -60,6 +62,7 @@ export class Api {
     body?: unknown,
     method = body === undefined ? 'GET' : 'POST',
     retry = true,
+    signal?: AbortSignal,
   ): Promise<T> {
     const auth = path.startsWith('/auth/');
     const headers: Record<string, string> = {};
@@ -74,8 +77,13 @@ export class Api {
       headers,
       body: JSON.stringify(body),
       credentials: 'include',
+      signal,
     });
-    if (r.headers.get('content-type')?.includes('text/html') || r.status === 502 || r.status === 504 && auth) {
+    const html = r.headers.get('content-type')?.includes('text/html');
+    if (path.startsWith('/catalog/search?') && (r.status >= 500 || (r.ok && html))) {
+      throw new CatalogUnavailable();
+    }
+    if ((html && r.ok) || r.status === 502 || (r.status === 504 && auth)) {
       throw Error('La API no responde. Comprueba que Spring Boot esté activo y revisa la URL del servidor.');
     }
     if (!r.ok) {
@@ -90,7 +98,7 @@ export class Api {
           this.clear();
           throw Error('Vuelve a iniciar sesión.');
         }
-        return this.request<T>(path, body, method, false);
+        return this.request<T>(path, body, method, false, signal);
       }
       const failure = await r.json().catch(() => null);
       throw Error(
