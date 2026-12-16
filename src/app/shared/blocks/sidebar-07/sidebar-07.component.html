@@ -28,13 +28,15 @@
       </button>
     </div>
   </z-sidebar>
-  <main z-sidebar-inset class="portal">
-    <header>
+  <main z-sidebar-inset class="text-sm">
+    <header class="flex items-center gap-3 border-b p-4">
       <button z-sidebar-trigger aria-label="Alternar menú"></button> Administración / {{ nav[tab] }}
     </header>
-    <div class="workspace">
+    <div class="mx-auto w-full max-w-5xl space-y-4 p-5 md:p-8">
       @if (stats) {
-        <section class="metrics">
+        <section
+          class="grid grid-cols-3 divide-x rounded-lg border py-4 text-center text-muted-foreground [&_b]:block [&_b]:text-xl [&_b]:text-foreground"
+        >
           <div>
             Lectores<b>{{ stats.readers }}</b>
           </div>
@@ -48,7 +50,9 @@
       }
       <h1>{{ nav[tab] }}</h1>
       @if (filter) {
-        <button (click)="load()">{{ filter.name }} · Quitar filtro ×</button>
+        <button z-button zType="outline" (click)="load()">
+          {{ filter.name }} · Quitar filtro ×
+        </button>
       }
       @if (!recipient && !pending && !decision) {
         <p role="alert" class="error">{{ error }}</p>
@@ -68,7 +72,7 @@
             <button z-button (click)="pending = l">Aprobar</button>
           }
           @if (['ACTIVE', 'OVERDUE', 'PENDING'].includes(l.status)) {
-            <button class="error" (click)="block(l)">Bloquear préstamo</button>
+            <button z-button zType="destructive" (click)="block(l)">Bloquear préstamo</button>
           }
         </section>
       }
@@ -84,7 +88,7 @@
           </div>
           @if (u.role === 'READER') {
             <div class="actions">
-              <button (click)="load(0, 0, u)">Ver préstamos</button>
+              <button z-button zType="outline" (click)="load(0, 0, u)">Ver préstamos</button>
               @if (u.enabled && u.emailVerified) {
                 <button z-button (click)="recipient = u">Enviar mensaje</button>
               }
@@ -111,15 +115,40 @@
         <p>No hay registros.</p>
       }
       <div class="actions">
-        <button [disabled]="page === 0" (click)="load(tab, page - 1, filter)">Anterior</button
+        <button
+          z-button
+          zType="outline"
+          [zDisabled]="page === 0"
+          (click)="load(tab, page - 1, filter)"
+        >
+          Anterior</button
         >{{ page + 1
-        }}<button [disabled]="!more" (click)="load(tab, page + 1, filter)">Siguiente</button>
+        }}<button
+          z-button
+          zType="outline"
+          [zDisabled]="!more"
+          (click)="load(tab, page + 1, filter)"
+        >
+          Siguiente
+        </button>
       </div>
     </div>
     @if (recipient || pending || decision) {
       <div class="veil">
-        <form ngNativeValidate class="panel" (ngSubmit)="submit()">
-          <h2>{{ recipient?.name || pending?.title || 'Responder solicitud' }}</h2>
+        <form
+          ngNativeValidate
+          class="panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="action-title"
+          cdkTrapFocus
+          [cdkTrapFocusAutoCapture]="true"
+          (keydown.escape)="!busy() && close()"
+          (ngSubmit)="submit()"
+        >
+          <h2 id="action-title">
+            {{ recipient?.name || pending?.title || 'Responder solicitud' }}
+          </h2>
           @if (!pending) {
             <label
               >Mensaje<textarea
@@ -138,6 +167,7 @@
           } @else {
             <label
               >Nuevo vencimiento<input
+                z-input
                 required
                 name="date"
                 type="date"
@@ -151,11 +181,17 @@
               {{ recipient ? 'Enviar' : 'Aprobar' }}
             </button>
             @if (decision) {
-              <button type="button" [disabled]="!content.trim()" (click)="submit(false)">
+              <button
+                z-button
+                zType="ghost"
+                type="button"
+                [zDisabled]="!content.trim()"
+                (click)="submit(false)"
+              >
                 Rechazar
               </button>
             }
-            <button type="button" (click)="close()">Cancelar</button>
+            <button z-button zType="ghost" type="button" (click)="close()">Cancelar</button>
           </div>
         </form>
       </div>
